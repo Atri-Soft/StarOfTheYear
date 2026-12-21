@@ -272,33 +272,28 @@ async function adminApp(){document.body.className='a';let pw=sessionStorage.pw||
  function rs(file){return new Promise(ok=>{const im=new Image();im.onload=()=>{let m=900,q=.85,u;do{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);q-=.07;m-=60}while(u.length>170000&&q>.3);ok(u)};im.src=URL.createObjectURL(file)})}
  pw?panel().catch(login):login()}
 
- /* ===== AJUSTES: estrella final y nombres largos ===== */
+/* Ajustes: letras uniformes y estrella final (1.º adelante, 2.º atrás) */
 document.head.insertAdjacentHTML('beforeend',`<style>
-.tx{flex:none;width:max-content;max-width:960px}.nom{gap:80px!important}.fr{flex:none}
-.tx .sc,.pcd .sc,.pz .sc{padding:.12em .35em .25em;line-height:1.3;text-wrap:balance}
-.tx .sc{margin-left:-.2em}
-.pcd{gap:50px}.pn{min-width:300px}.pcd>div:last-child{flex:none;max-width:760px!important}
+.nom{gap:80px!important}.nom .fr,.pcd .fr{flex:none}
+.tx{flex:none;width:900px}
+.tx .sc,.pcd .sc{display:block;font-size:110px!important;line-height:1.3;padding:.15em .35em .25em;margin:0 0 0 -.35em;text-wrap:balance;overflow-wrap:break-word}
+.pcd{gap:50px}.pn{min-width:300px}.pcd>div:last-child{flex:none;width:660px;max-width:660px!important}
 .sr{width:1500px}.sr span{width:600px;line-height:1.3}
-.fin{width:760px;display:flex;flex-direction:column;align-items:center}
-.s2 .st.g{background:linear-gradient(135deg,#fff,#8e97a8 50%,#e3e9f3)}
-.pzs{display:grid;justify-items:center;text-align:center;position:relative}
-.pz{grid-area:1/1;transition:opacity .6s}.pz.b,.coin.f~.pzs .a{opacity:0}.coin.f~.pzs .b{opacity:1}
+.es{flex:none;width:640px;height:640px;perspective:1800px;cursor:pointer;animation:esin 1.5s both}
+@keyframes esin{from{opacity:0;transform:scale(.3) rotate(-120deg)}}
+.es-g{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.2s}
+.es.v .es-g{transform:rotateY(180deg)}
+.es-c{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.es-c.b{transform:rotateY(180deg)}
+.es-t{text-align:center;width:860px}
+.es-t .sc{display:block;font-size:80px;line-height:1.3;padding:.15em .35em .25em;text-wrap:balance}
+.es-t .b,.es.v~.es-t .a{display:none}.es.v~.es-t .b{display:block}
 </style>`);
 
-/* ajusta el texto a una sola línea; si es larguísimo, usa dos líneas parejas */
-function ajusta(sel,W,max,min){document.querySelectorAll(sel).forEach(e=>{const s=e.style;s.whiteSpace='nowrap';s.maxWidth='none';s.fontSize=max+'px';
- let f=max;while(e.offsetWidth>W&&f>min){f-=2;s.fontSize=f+'px'}
- if(e.offsetWidth>W){s.whiteSpace='normal';s.maxWidth=W+'px'}})}
-const ajustar=()=>{ajusta('.tx .sc',960,150,86);ajusta('.pcd .sc',760,100,62);ajusta('.pz .sc',760,70,44)};
-new MutationObserver(ajustar).observe(app,{childList:true,subtree:true});
-document.fonts.load('100px "Great Vibes"').then(ajustar);
-
-sNom=function(n,i,N){sl(`<div class="sl nom"><div class=fr><img src="${n.img}" onload="var k=Math.min(760/this.naturalWidth,740/this.naturalHeight);this.style.width=this.naturalWidth*k+'px';this.style.height=this.naturalHeight*k+'px'"></div><div class=tx><div class=k>NOMINADO ${i+1} DE ${N}</div><div class="sc gold">${esc(n.titulo)}</div><div class=nm>${esc(n.nombre)}</div></div></div>`);tn(880,0,1.2,'sine',.08);tn(1320,.12,1.4,'sine',.06)};
-
-sThanks=function(){const w=R[0],s=R[1];conf(120);
- const pie=(n,l,c)=>`<div class="pz ${c}"><div class=cap>${l}</div><div class="sc gold">${esc(n.titulo)}</div><div class=nm style="font-size:32px">${esc(n.nombre||'')}${n.nombre?' · ':''}${vt(n)}</div></div>`;
- sl(`<div class=sl style="flex-direction:row;gap:50px"><div style="text-align:center"><div class="sc gold" style="font-size:230px">Gracias</div><div class=nm style="max-width:900px;margin:0 auto 22px">${esc(S.cfg.gracias)}</div><div class=cap>NOS VEMOS EN ${(+S.cfg.anio||2026)+1}</div>${w?'<div class=cap style="font-size:20px;opacity:.7;margin-top:26px">TOCA LA ESTRELLA</div>':''}</div>${w?`<div class="up fin" style="position:relative;z-index:2">${coin(ph(w),s?`<div class=s2>${ph(s)}</div>`:ph(w),'m')}<div class=pzs>${pie(w,'PRIMER LUGAR','a')}${pie(s||w,s?'SEGUNDO LUGAR':'PRIMER LUGAR','b')}</div></div>`:''}</div>`);
- fan();if(w){morph(1300);setTimeout(()=>burst($('.coin'),1800),1500)}};
+sThanks=function(){const w=R[0],s=R[1]||R[0];conf(120);
+ const txt=(n,l,c)=>`<div class=${c}><div class=cap>${l}</div><div class="sc gold">${esc(n.titulo)}</div><div class=cap>${vt(n)}</div></div>`;
+ sl(`<div class=sl style="flex-direction:row;gap:60px"><div style="text-align:center;width:860px"><div class="sc gold" style="font-size:230px">Gracias</div><div class=nm style="margin-bottom:22px">${esc(S.cfg.gracias)}</div><div class=cap>NOS VEMOS EN ${(+S.cfg.anio||2026)+1}</div></div>${w?`<div style="display:flex;flex-direction:column;align-items:center;position:relative;z-index:2"><div class=es><div class=es-g><div class="es-c a">${ph(w)}</div><div class="es-c b">${ph(s)}</div></div></div><div class=es-t>${txt(w,'PRIMER LUGAR','a')}${txt(s,'SEGUNDO LUGAR','b')}</div></div>`:''}</div>`);
+ fan();const e=$('.es');if(e)e.onclick=ev=>{ev.stopPropagation();e.classList.toggle('v');burst(e,1300)}};
 
 ({show,vote:voteApp,admin:adminApp}[V]||show)();
 </script></body></html>
