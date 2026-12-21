@@ -137,7 +137,7 @@ function show(){
  $('#stage').addEventListener('click',e=>{if(I<0||e.target.closest('.coin,#nav'))return;const lx=FT.r?(e.clientY-FT.y)/FT.k:(e.clientX-FT.x)/FT.k;go(lx<960?-1:1)});let ct;addEventListener('mousemove',()=>{document.body.style.cursor='';clearTimeout(ct);ct=setTimeout(()=>{if(I>=0)document.body.style.cursor='none'},3000)});
  sl(`<div class="sl st0"><div class="sc gold" style="font-size:190px">La Estrella del Año</div><button class=btn id=go0 style="margin-top:40px">Iniciar la presentación</button><div class=cap style="font-size:22px;opacity:.7;margin-top:26px">TOCA LA PANTALLA PARA COMENZAR</div><div id=msg style="margin-top:18px;color:#f2b8b8;font-size:34px;text-align:center;max-width:1400px"></div></div>`);
  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)$('.st0').insertAdjacentHTML('beforeend','<div class=cap style="font-size:20px;opacity:.7;margin-top:14px;text-align:center">PANTALLA COMPLETA EN IPHONE: COMPARTIR Y AGREGAR A INICIO</div>');
- $('.st0').onclick=async()=>{const st=$('.st0');if(st.dataset.b)return;st.dataset.b=1;fs(true);
+ $('.st0').onclick=async()=>{const st=$('.st0');if(st.dataset.b)return;st.dataset.b=1;fs(true);window.focus();
   if(!API.startsWith('http')){delete $('.st0').dataset.b;return $('#msg').textContent='Falta pegar la URL de Apps Script en index.html (const API).'}
   au().resume();try{window.bgm=new Audio('musica.mp3');bgm.loop=true;bgm.volume=.35;bgm.play().catch(()=>{})}catch(e){}
   try{await sync();}catch(e){delete $('.st0').dataset.b;return $('#msg').textContent='No pude conectar con Apps Script.'}
@@ -145,10 +145,14 @@ function show(){
   const N=S.noms.length;
   steps=[sIntro,...S.noms.map((n,i)=>()=>sNom(n,i,N)),sVote,sWait,sRest,sPodium,sStats,sThanks];I=-1;go(1)};
 }
-async function go(d){if(d>0&&LK)return;if(d>0&&NX&&await NX())return;const j=I+d;if(j<0||j>=steps.length)return;NX=null;LK=0;tok++;clearInterval(poll);cancelAnimationFrame(raf);
+async function go(d){if(d>0&&LK){const c=$('.coin');if(c&&c.dataset.p&&!c.dataset.d)clk(c);return}if(d>0&&NX&&await NX())return;const j=I+d;if(j<0||j>=steps.length)return;NX=null;LK=0;tok++;clearInterval(poll);cancelAnimationFrame(raf);
  if(steps[I]===sVote&&d>0)post({a:'open',v:false}).catch(()=>{});
  I=j;$('#stage').classList.toggle('dc',I>=1);await steps[I](tok)}
-onkeydown=e=>{if(V!=='show'||I<0)return;if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key)){e.preventDefault();go(1)}if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key))go(-1);if(e.key.toLowerCase()==='f')fs();if(e.key.toLowerCase()==='m'&&window.bgm)bgm.muted=!bgm.muted};
+function kd(e){if(V!=='show'||I<0||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;const k=e.code,n=e.key;
+ if(k==='ArrowRight'||n==='ArrowRight'||n==='Right'||k==='ArrowDown'||k==='Space'||k==='Enter'||k==='PageDown'){e.preventDefault();go(1)}
+ else if(k==='ArrowLeft'||n==='ArrowLeft'||n==='Left'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();go(-1)}
+ else if(k==='KeyF')fs();else if(k==='KeyM'&&window.bgm)bgm.muted=!bgm.muted}
+addEventListener('keydown',kd,true);
 
 /* fondo: nieve + confeti */
 const CF=[];let FL=[...Array(LOW?45:110)].map(()=>({x:Math.random()*1920,y:Math.random()*1080,r:Math.random()*3+1,v:Math.random()*1.2+.4,p:Math.random()*6}));
