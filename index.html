@@ -20,7 +20,7 @@ button,input{font:inherit}
 .st0 input{margin:36px 0 18px;padding:14px 22px;width:420px;text-align:center;background:#0b1740;border:1px solid var(--gold);color:var(--iv);border-radius:40px}
 .btn{cursor:pointer;padding:16px 46px;border-radius:40px;border:0;background:linear-gradient(180deg,var(--g1),var(--gold),var(--g3));color:#2a1a00;font-family:var(--ci);font-weight:700;letter-spacing:.08em;font-size:22px}
 #cv{position:absolute;left:0;top:0}#cv,#fx{width:1920px;height:1080px}
-.tt{position:absolute;left:0;right:0;top:640px;text-align:center}
+.tt{position:absolute;left:0;right:0;top:calc(50% + 100px);text-align:center}
 .wr{font-size:200px;white-space:nowrap;display:inline-block;padding:.05em .4em .28em;-webkit-mask:linear-gradient(90deg,#000 45%,transparent 55%) 100% 0/230% 100% no-repeat;mask:linear-gradient(90deg,#000 45%,transparent 55%) 100% 0/230% 100% no-repeat;animation:wr 5.5s 2.8s cubic-bezier(.5,0,.4,1) forwards}
 @keyframes wr{to{-webkit-mask-position:0 0;mask-position:0 0}}
 .yr{font-family:var(--ci);letter-spacing:.5em;color:var(--gold);font-size:28px;margin-top:6px;opacity:0;animation:fd 2s 9s forwards}
@@ -125,8 +125,11 @@ function burst(el,ms){const r=el.getBoundingClientRect(),k=FT.k,sx=r.left+r.widt
 /* ===== PRESENTACIÓN ===== */
 let steps=[],I=-1,host=1,tok=0,poll,raf;
 const sl=h=>{$('#sl').innerHTML=h};
-let FT={k:1,x:0,y:0,r:0};
-function fit(){const W=innerWidth,H=innerHeight,r=H>W&&W<900?1:0;let k,x,y,t;if(r){k=Math.min(H/1920,W/1080);x=(W+1080*k)/2;y=(H-1920*k)/2;t=`translate(${x}px,${y}px) rotate(90deg) scale(${k})`}else{k=Math.min(W/1920,H/1080);x=(W-1920*k)/2;y=(H-1080*k)/2;t=`translate(${x}px,${y}px) scale(${k})`}FT={k,x,y,r};$('#stage').style.transform=t}
+let FT={k:1,x:0,y:0,r:0},SH=1080;
+function sizeFx(){const c=$('#fx');if(!c)return;const sc=LOW?.5:1;c.width=1920*sc;c.height=SH*sc;c.style.height=SH+'px';c.getContext('2d').setTransform(sc,0,0,sc,0,0)}
+function fit(){const W=innerWidth,H=innerHeight,r=H>W&&W<900?1:0,ar=r?H/W:W/H,o=SH;SH=(Q.get('ar')==='169'||ar>=16/9)?1080:Math.round(1920/Math.max(ar,4/3));let k,x,y,t;
+ if(r){k=Math.min(H/1920,W/SH);x=(W+SH*k)/2;y=(H-1920*k)/2;t=`translate(${x}px,${y}px) rotate(90deg) scale(${k})`}else{k=Math.min(W/1920,H/SH);x=(W-1920*k)/2;y=(H-SH*k)/2;t=`translate(${x}px,${y}px) scale(${k})`}
+ FT={k,x,y,r};const st=$('#stage');st.style.height=SH+'px';st.style.transform=t;if(o!==SH)sizeFx()}
 function fs(on){const d=document,e=d.documentElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen,cur=d.fullscreenElement||d.webkitFullscreenElement;try{if(cur&&on!==true){ex&&ex.call(d)}else if(!cur&&rq){const p=rq.call(e,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});if(p&&p.then)p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(x){}})}}catch(x){}}
 function show(){
  app.innerHTML=`<div id=stage><div id=deco>${deco()}<div class="lt la"></div><div class="lt lb"></div></div><div id=sl></div><canvas id=fx width=1920 height=1080></canvas><div id=nav><b onclick="go(-1)"><svg viewBox="0 0 24 24" width=30 height=30 fill=none stroke=currentColor stroke-width=2.4 stroke-linecap=round stroke-linejoin=round><path d="M15 5l-7 7 7 7"/></svg></b><b onclick="go(1)"><svg viewBox="0 0 24 24" width=30 height=30 fill=none stroke=currentColor stroke-width=2.4 stroke-linecap=round stroke-linejoin=round><path d="M9 5l7 7-7 7"/></svg></b><b onclick="fs()"><svg viewBox="0 0 24 24" width=30 height=30 fill=none stroke=currentColor stroke-width=2.4 stroke-linecap=round stroke-linejoin=round><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></b></div></div>`;
@@ -150,8 +153,8 @@ onkeydown=e=>{if(V!=='show'||I<0)return;if(['ArrowRight',' ','Enter','PageDown']
 /* fondo: nieve + confeti */
 const CF=[];let FL=[...Array(LOW?45:110)].map(()=>({x:Math.random()*1920,y:Math.random()*1080,r:Math.random()*3+1,v:Math.random()*1.2+.4,p:Math.random()*6}));
 function conf(n){if(LOW)n>>=1;for(let i=0;i<n;i++)CF.push({x:Math.random()*1920,y:-30-Math.random()*500,vx:Math.random()*4-2,vy:2+Math.random()*5,a:Math.random()*6,s:8+Math.random()*10,c:['#e8c46c','#fff1b8','#c1121f','#f8efd6'][i%4]})}
-function fxLoop(){const c=$('#fx'),g=c.getContext('2d');let fl=0;if(LOW){c.width=960;c.height=540;g.scale(.5,.5)}(function f(){g.clearRect(0,0,1920,1080);g.fillStyle='rgba(255,255,255,.75)';FL.forEach(s=>{s.y+=s.v;s.x+=Math.sin(s.y/60+s.p)*.5;if(s.y>1090){s.y=-10;s.x=Math.random()*1920}if(LOW)g.fillRect(s.x,s.y,s.r*2,s.r*2);else{g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill()}});
- CF.forEach((c,i)=>{c.x+=c.vx;c.y+=c.vy;c.a+=.12;g.fillStyle=c.c;g.fillRect(c.x,c.y,c.s*Math.cos(c.a),c.s*.55);if(c.y>1120)CF.splice(i,1)});SPdraw(g);requestAnimationFrame(f)})()}
+function fxLoop(){const g=$('#fx').getContext('2d');sizeFx();(function f(){g.clearRect(0,0,1920,SH);g.fillStyle='rgba(255,255,255,.75)';FL.forEach(s=>{s.y+=s.v;s.x+=Math.sin(s.y/60+s.p)*.5;if(s.y>SH+10){s.y=-10;s.x=Math.random()*1920}if(LOW)g.fillRect(s.x,s.y,s.r*2,s.r*2);else{g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill()}});
+ CF.forEach((c,i)=>{c.x+=c.vx;c.y+=c.vy;c.a+=.12;g.fillStyle=c.c;g.fillRect(c.x,c.y,c.s*Math.cos(c.a),c.s*.55);if(c.y>SH+40)CF.splice(i,1)});SPdraw(g);requestAnimationFrame(f)})()}
 
 /* intro: trineo cruzando la luna */
 function deer(g,X,Y,s,ph,lead){g.save();g.translate(X,Y+3*Math.sin(ph*1.3)*s);g.rotate(.05*Math.sin(ph));g.scale(s,s);const C='#04071a';g.fillStyle=g.strokeStyle=C;g.lineCap='round';g.lineJoin='round';
@@ -170,17 +173,17 @@ function sleigh(g,X,Y,s){g.save();g.translate(X,Y);g.scale(s,s);const C='#04071a
  g.fillStyle=g.strokeStyle=C;g.beginPath();g.arc(-14,-32,13,0,7);g.fill();g.beginPath();g.moveTo(-28,-38);g.quadraticCurveTo(-18,-66,6,-56);g.lineTo(-2,-34);g.fill();g.fillStyle='#e8f0ff';g.beginPath();g.arc(8,-56,5,0,7);g.fill();g.fillStyle=C;
  g.beginPath();g.moveTo(-26,-24);g.quadraticCurveTo(-20,-6,0,-12);g.lineTo(-4,-30);g.fill();g.lineWidth=5;g.beginPath();g.moveTo(-4,-22);g.quadraticCurveTo(14,-26,32,-18);g.stroke();g.restore()}
 function sIntro(){sl(`<div class=sl style="animation:none"><canvas id=cv width=1920 height=1080></canvas><div class=tt><div class=rv><div class="ri sc gold">La Estrella del Año</div></div><div class=yr>NOCHE DE NAVIDAD ${esc(S.cfg.anio)}</div></div></div>`);bells();
- const cv=$('#cv'),g=cv.getContext('2d'),W=1920,sc=LOW?.5:1;cv.width=W*sc;cv.height=1080*sc;g.scale(sc,sc);
+ const cv=$('#cv'),g=cv.getContext('2d'),W=1920,sc=LOW?.5:1;cv.width=W*sc;cv.height=SH*sc;cv.style.height=SH+'px';g.scale(sc,sc);const dy=(SH-1080)/2;
  const mk=(w,h,fn)=>{const o=document.createElement('canvas');o.width=w*sc;o.height=h*sc;const x=o.getContext('2d');x.scale(sc,sc);fn(x);return o};
- const sky=mk(W,1080,x=>{const k=x.createLinearGradient(0,0,0,1080);k.addColorStop(0,'#0a1b52');k.addColorStop(.7,'#0f3280');k.addColorStop(1,'#050a24');x.fillStyle=k;x.fillRect(0,0,W,1080)});
+ const sky=mk(W,SH,x=>{const k=x.createLinearGradient(0,0,0,SH);k.addColorStop(0,'#0a1b52');k.addColorStop(.7,'#0f3280');k.addColorStop(1,'#050a24');x.fillStyle=k;x.fillRect(0,0,W,SH)});
  const moon=mk(1300,1300,x=>{const k=x.createRadialGradient(650,650,200,650,650,640);k.addColorStop(0,'rgba(170,205,255,.55)');k.addColorStop(1,'rgba(170,205,255,0)');x.fillStyle=k;x.fillRect(0,0,1300,1300);x.fillStyle='#eef3ff';x.beginPath();x.arc(650,650,255,0,7);x.fill();x.fillStyle='rgba(150,170,205,.35)';[[570,580,50],[730,690,70],[620,760,34],[760,550,28],[530,670,24]].forEach(c=>{x.beginPath();x.arc(c[0],c[1],c[2],0,7);x.fill()})});
- const trees=mk(W,1080,x=>{x.fillStyle='#04071a';for(let i=0;i<46;i++){const X=i*44-20,h=160+Math.random()*190,w=60+Math.random()*30;x.beginPath();x.moveTo(X,1080);x.lineTo(X+w/2,1080-h);x.lineTo(X+w,1080);x.fill()}x.fillRect(0,1040,W,40)});
- const t0=performance.now(),stars=[...Array(LOW?90:200)].map(()=>[Math.random()*W,Math.random()*800,Math.random()*1.6+.6,Math.random()*6]),pos=u=>({x:-320+2560*u,y:800-470*Math.sin(Math.PI*Math.min(1,u*1.04))});let P=[];
+ const trees=mk(W,SH,x=>{x.fillStyle='#04071a';for(let i=0;i<46;i++){const X=i*44-20,h=160+Math.random()*190,w=60+Math.random()*30;x.beginPath();x.moveTo(X,SH);x.lineTo(X+w/2,SH-h);x.lineTo(X+w,SH);x.fill()}x.fillRect(0,SH-40,W,40)});
+ const t0=performance.now(),stars=[...Array(LOW?90:200)].map(()=>[Math.random()*W,Math.random()*(800+dy*2),Math.random()*1.6+.6,Math.random()*6]),pos=u=>({x:-320+2560*u,y:800+dy-470*Math.sin(Math.PI*Math.min(1,u*1.04))});let P=[];
  (function f(now){const t=(now-t0)/1000,u=Math.max(0,Math.min(1.1,(t-1.6)/9.5));
-  g.drawImage(sky,0,0,W,1080);g.fillStyle='#fff';
+  g.drawImage(sky,0,0,W,SH);g.fillStyle='#fff';
   stars.forEach(s=>{g.globalAlpha=Math.min(1,t/2)*(.5+.5*Math.sin(t*2+s[3]));g.fillRect(s[0],s[1],s[2]*1.6,s[2]*1.6)});g.globalAlpha=1;
-  g.drawImage(moon,470,450-70*Math.min(1,t/2.5)-650+70,1300,1300);
-  g.drawImage(trees,0,0,W,1080);
+  g.drawImage(moon,470,450-70*Math.min(1,t/2.5)-650+70+dy,1300,1300);
+  g.drawImage(trees,0,0,W,SH);
   if(t>1.4&&u<1.08){const D=[];for(let i=0;i<5;i++){const p=pos(u-.045*i-.02);D.push([p.x,p.y])}
    const sp=pos(u-.27),hx=sp.x+35,hy=sp.y-12;g.strokeStyle='#04071a';g.lineWidth=2.2;
    D.forEach((d,i)=>{const cx=d[0]+39*.95,cy=d[1]+4;g.beginPath();g.moveTo(hx,hy);g.quadraticCurveTo((hx+cx)/2,Math.max(hy,cy)+38+i*7,cx,cy);g.stroke()});
